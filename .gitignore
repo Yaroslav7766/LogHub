@@ -351,3 +351,11 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
+# Локальные отчёты и результаты запуска
+*.docx
+*.pdf
+ЛР*.md
+*отчёт*.md
+reports/
+*.sqlite*
+TestResults/
