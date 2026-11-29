@@ -1,0 +1,40 @@
+using Microsoft.VisualBasic.FileIO;
+using System.Globalization;
+
+namespace LogHub;
+
+public static class LogInput
+{
+    private static Record? Parse(string[] fields)
+    {
+        if (fields.Length != 3 || !DateTime.TryParse(fields[0], CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var date))
+            return null;
+        return new Record(date, fields[1].Trim(), fields[2].Trim());
+    }
+
+    public static IEnumerable<Record?> Legacy(TextReader input)
+    {
+        while (input.ReadLine() is { } line)
+            yield return Parse(line.Split('|', 3));
+    }
+
+    public static IEnumerable<Record?> Csv(TextReader input, string delimiter)
+    {
+        if (delimiter.Length != 1 || "\"\r\n".Contains(delimiter))
+            throw new InvalidDataException("Недопустимый разделитель CSV.");
+        using var parser = new TextFieldParser(input);
+        parser.SetDelimiters(delimiter);
+        parser.HasFieldsEnclosedInQuotes = true;
+        var header = parser.ReadFields();
+        if (header is null || !header.SequenceEqual(new[] { "date", "severity", "message" }, StringComparer.OrdinalIgnoreCase))
+            throw new InvalidDataException("Ожидаются столбцы date, severity, message.");
+        while (!parser.EndOfData)
+        {
+            Record? record;
+            try { record = Parse(parser.ReadFields() ?? []); }
+            catch (MalformedLineException) { record = null; }
+            yield return record;
+        }
+    }
+}
