@@ -1,0 +1,31 @@
+@startuml
+title До рефакторинга — учебный модуль
+class LogProcessingModule {
+  -_config : Dictionary
+  -_written : int
+  -_skipped : int
+  -LoadConfig()
+  -OpenSinks()
+  -ParseLine()
+  -Format()
+  -Write()
+  +Run()
+}
+class FakeDbConnection
+class StreamWriter
+class LogRecord
+interface ILogSink {
+ Write()
+ Flush()
+ BeginTransaction()
+ Commit()
+ Rollback()
+ Rotate()
+ GetFileSize()
+ SetConsoleColor()
+}
+LogProcessingModule --> FakeDbConnection
+LogProcessingModule --> StreamWriter
+LogProcessingModule ..> LogRecord
+note right of ILogSink : Объявлен в исходнике;\nмодуль его не использует.
+@enduml

@@ -32,3 +32,10 @@ jobs:
 
       - name: Проверка, что демо запускается
         run: dotnet run --project DesignPatterns/Implementation --configuration Release --no-build -- --list
+
+      - name: Восстановление LogHub
+        run: dotnet restore LogHub.slnx
+      - name: Сборка LogHub
+        run: dotnet build LogHub.slnx --no-restore -c Release -warnaserror
+      - name: Тесты LogHub
+        run: dotnet test LogHub.slnx --no-build -c Release

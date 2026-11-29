@@ -1,0 +1,27 @@
+@startuml
+title После рефакторинга — обработка и вывод
+class Program
+class LogInput
+class Processor
+class Record
+class SeverityFilter
+class LogFormatter
+interface ILogSink {
+ +Write(record, text)
+}
+class SinkRegistry
+class SinkContext
+Program ..> LogInput : TextReader
+Program ..> SinkRegistry : имя из конфигурации
+Program ..> Processor : записи и приёмник
+LogInput ..> Record
+Processor ..> SeverityFilter
+Processor ..> LogFormatter
+Processor ..> ILogSink
+SinkRegistry ..> ILogSink : обнаружение по SinkAttribute
+SinkRegistry ..> SinkContext
+ConsoleSink ..|> ILogSink
+SqliteSink ..|> ILogSink
+FileSink ..|> ILogSink
+TeachingDatabaseSink ..|> ILogSink
+@enduml
