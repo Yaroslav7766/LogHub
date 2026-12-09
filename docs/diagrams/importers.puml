@@ -1,0 +1,18 @@
+@startuml
+interface ILogImporter
+abstract class LogImporterBase {
+ +Import()
+ #{abstract} Open()
+ #{abstract} Read()
+ #{abstract} Parse()
+ #Validate()
+}
+ILogImporter <|.. LogImporterBase
+LogImporterBase <|-- CsvLogImporter
+LogImporterBase <|-- JsonLogImporter
+LogImporterBase <|-- InMemoryLogImporter
+LogImporterBase <|-- LegacyLogImporter
+JsonLogImporter : #Validate()
+Processor --> ILogImporter
+Composition ..> ILogImporter : выбирает по input
+@enduml

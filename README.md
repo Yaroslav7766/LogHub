@@ -30,3 +30,12 @@ dotnet run --project src/LogHub -- samples/events.csv config/sqlite.config
 Из корня решения выполните `dotnet build LogHub.slnx -c Release`, затем `dotnet src/LogHub/bin/Release/net10.0/LogHub.dll`. Файл `appsettings.json` читается при каждом запуске. Для отдельной конфигурации передайте `--settings путь.json`. Пути внутри JSON отсчитываются от самого файла. Выберите `sink`: `console`, `file` (дописать в `filePath`) или `sqlite` (база по пути `connection`). `delimiter` задаёт один разделитель входного CSV. Для тестов выполните `dotnet test LogHub.slnx`.
 
 В `ClassicStateTests` тест B ожидает пустого состояния и намеренно пропущен. Для воспроизведения в локальной копии временно снимите Ignore и выполните `dotnet test LogHub.slnx --filter FullyQualifiedName~B_ExpectEmptyProfile`, затем `dotnet test LogHub.slnx --settings tests/classic-order.runsettings --filter FullyQualifiedName~ClassicStateTests`. Верните Ignore после опыта. Порядок A, B задан настройкой MSTest.
+
+### ЛР6. Импорт и граф сервисов
+
+Значение поля input выбирает стратегию: csv, json, memory или legacy.
+Для JSON задайте source как samples/events.json. В JSON ожидается массив объектов
+с полями date, severity, message. Неизвестный уровень и пустое сообщение дают пропуск.
+Режим memory использует записи, переданные из композиционного корня, и обходится без файла.
+Для просмотра графа выбранных сервисов запустите приложение с --graph; затем
+можно передать --settings путь.json. Обходы следуют порядку объявления зависимостей.
