@@ -1,0 +1,5 @@
+<RunSettings>
+  <MSTest>
+    <OrderTestsByNameInClass>true</OrderTestsByNameInClass>
+  </MSTest>
+</RunSettings>

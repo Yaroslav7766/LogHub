@@ -20,8 +20,11 @@ public sealed class ConsoleSink(SinkContext context) : ILogSink
 [Sink("file")]
 public sealed class FileSink : ILogSink, IDisposable
 {
-    public FileSink(SinkContext context) { }
-    private readonly StreamWriter writer = new($"logs-{DateTime.Now:yyyyMMdd}.txt", append: true) { AutoFlush = true };
+    public FileSink(SinkContext context)
+    {
+        writer = new StreamWriter(context.FilePath ?? $"logs-{DateTime.Now:yyyyMMdd}.txt", append: true) { AutoFlush = true };
+    }
+    private readonly StreamWriter writer;
     public void Write(Record record, string text) => writer.WriteLine(text);
     public void Dispose() => writer.Dispose();
 }

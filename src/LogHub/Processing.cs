@@ -1,7 +1,9 @@
 namespace LogHub;
 
-public static class LogFormatter
+public sealed class LogFormatter(IConfigService config)
 {
+    public string Render(Record record) => Format(record, config.GetValue("format")!);
+
     public static string Format(Record record, string format) => format switch
     {
         "plain" => $"{record.Date:yyyy-MM-dd HH:mm:ss} [{record.Severity}] {record.Message}",
@@ -22,19 +24,28 @@ public readonly record struct Counts(int Written, int Skipped)
     public override string ToString() => $"Записано: {Written}, пропущено: {Skipped}";
 }
 
-public static class Processor
+public sealed class Processor(FileSource source, LogInput parser, SeverityFilter filter, LogFormatter formatter, ILogSink output)
 {
-    public static Counts Run(IEnumerable<Record?> input, string minimum, string format, ILogSink sink)
+    public Counts Run()
+    {
+        using var reader = source.Open();
+        return Route(parser.Read(reader), filter.Includes, formatter.Render, output);
+    }
+
+    public static Counts Run(IEnumerable<Record?> input, string minimum, string format, ILogSink sink) =>
+        Route(input, r => SeverityFilter.Accepts(r.Severity, minimum), r => LogFormatter.Format(r, format), sink);
+
+    private static Counts Route(IEnumerable<Record?> input, Func<Record, bool> accepts, Func<Record, string> render, ILogSink sink)
     {
         int written = 0, skipped = 0;
         foreach (var record in input)
         {
-            if (record is null || !SeverityFilter.Accepts(record.Severity, minimum))
+            if (record is null || !accepts(record))
             {
                 skipped++;
                 continue;
             }
-            sink.Write(record, LogFormatter.Format(record, format));
+            sink.Write(record, render(record));
             written++;
         }
         return new Counts(written, skipped);

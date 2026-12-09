@@ -1,0 +1,27 @@
+@startuml
+hide empty members
+skinparam linetype ortho
+class Program
+class Composition
+class Processor
+interface IConfigService
+class ConfigService
+interface ILogSink
+Program ..> Composition : регистрирует
+Program ..> Processor : запускает
+Composition ..> SinkRegistry : выбирает тип
+ConfigService ..|> IConfigService
+Processor --> FileSource
+Processor --> LogInput
+Processor --> SeverityFilter
+Processor --> LogFormatter
+Processor --> ILogSink
+FileSource --> IConfigService
+LogInput --> IConfigService
+SeverityFilter --> IConfigService
+LogFormatter --> IConfigService
+ConsoleSink ..|> ILogSink
+FileSink ..|> ILogSink
+SqliteSink ..|> ILogSink
+TeachingDatabaseSink ..|> ILogSink
+@enduml

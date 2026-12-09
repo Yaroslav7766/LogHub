@@ -36,6 +36,6 @@ jobs:
       - name: Восстановление LogHub
         run: dotnet restore LogHub.slnx
       - name: Сборка LogHub
-        run: dotnet build LogHub.slnx --no-restore -c Release -warnaserror
+        run: dotnet build LogHub.slnx --no-restore --no-incremental -c Release -warnaserror
       - name: Тесты LogHub
         run: dotnet test LogHub.slnx --no-build -c Release
