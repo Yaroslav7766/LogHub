@@ -12,7 +12,7 @@ public sealed class LogInput(IConfigService config)
         var value => throw new InvalidDataException($"Неизвестный формат входа: {value}")
     };
 
-    private static Record? Parse(string[] fields)
+    internal static Record? Parse(string[] fields)
     {
         if (fields.Length != 3 || !DateTime.TryParse(fields[0], CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var date))
@@ -26,7 +26,10 @@ public sealed class LogInput(IConfigService config)
             yield return Parse(line.Split('|', 3));
     }
 
-    public static IEnumerable<Record?> Csv(TextReader input, string delimiter)
+    public static IEnumerable<Record?> Csv(TextReader input, string delimiter) =>
+        CsvFields(input, delimiter).Select(fields => fields is null ? null : Parse(fields));
+
+    internal static IEnumerable<string[]?> CsvFields(TextReader input, string delimiter)
     {
         if (delimiter.Length != 1 || "\"\r\n".Contains(delimiter))
             throw new InvalidDataException("Недопустимый разделитель CSV.");
@@ -38,10 +41,10 @@ public sealed class LogInput(IConfigService config)
             throw new InvalidDataException("Ожидаются столбцы date, severity, message.");
         while (!parser.EndOfData)
         {
-            Record? record;
-            try { record = Parse(parser.ReadFields() ?? []); }
-            catch (MalformedLineException) { record = null; }
-            yield return record;
+            string[]? fields;
+            try { fields = parser.ReadFields(); }
+            catch (MalformedLineException) { fields = null; }
+            yield return fields;
         }
     }
 }

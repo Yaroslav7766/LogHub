@@ -11,10 +11,8 @@ internal static class Settings
             var path = Path.GetFullPath(args.Length == 0 ? "appsettings.json" : args[1]);
             var values = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path))
                 ?? throw new InvalidDataException("Пустая конфигурация.");
-            foreach (var key in new[] { "source", "sink", "input", "minSeverity", "format" })
+            foreach (var key in new[] { "sink", "input", "minSeverity", "format" })
                 Require(values, key);
-            if (values["input"] != "csv" && values["input"] != "legacy")
-                throw new InvalidDataException("Неизвестный формат входа.");
             if (values["input"] == "csv")
             {
                 var separator = Require(values, "delimiter");
@@ -26,12 +24,13 @@ internal static class Settings
             if (values["format"] is not ("plain" or "csv" or "json"))
                 throw new InvalidDataException("Неизвестный формат вывода.");
             var directory = Path.GetDirectoryName(path)!;
-            values["source"] = Path.GetFullPath(values["source"], directory);
+            if (values["input"] != "memory")
+                values["source"] = Path.GetFullPath(Require(values, "source"), directory);
             string? outputKey = values["sink"] switch { "file" => "filePath", "sqlite" => "connection", _ => null };
             if (outputKey is not null)
             {
                 values[outputKey] = Path.GetFullPath(Require(values, outputKey), directory);
-                if (string.Equals(values[outputKey], values["source"], StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(values[outputKey], values.GetValueOrDefault("source"), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Выходной путь совпадает с источником.");
             }
             return values;
