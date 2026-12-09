@@ -1,6 +1,6 @@
 namespace LogHub;
 
-public sealed class FileSource(IConfigService config)
+public class FileSource(IConfigService config)
 {
-    public TextReader Open() => File.OpenText(config.GetValue("source")!);
+    public virtual TextReader Open() => File.OpenText(config.GetValue("source")!);
 }
