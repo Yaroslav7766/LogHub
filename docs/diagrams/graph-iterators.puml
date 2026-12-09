@@ -1,0 +1,24 @@
+@startuml
+class DependencyGraph {
+ +DepthFirst()
+ +BreadthFirst()
+ +Manual()
+ +FindCycle()
+ -Walk() : IEnumerable<Node>
+}
+class GraphEnumerator {
+ +MoveNext()
+ +Current
+ +Reset()
+ +Dispose()
+}
+interface "IEnumerator<Node>" as IEnumerator
+interface "IEnumerable<Node>" as IEnumerable
+DependencyGraph o-- Node
+Node --> Node : зависимости
+DependencyGraph ..> GraphEnumerator
+DependencyGraph ..> IEnumerable : yield return
+GraphEnumerator ..|> IEnumerator
+GraphEnumerator --> Traversal
+DependencyGraph ..> Traversal
+@enduml

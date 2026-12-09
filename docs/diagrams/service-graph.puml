@@ -1,0 +1,20 @@
+@startuml
+object Processor
+object "ILogImporter / CsvLogImporter" as Import
+object "ILogSink / ConsoleSink" as Sink
+object FileSource
+object SeverityFilter
+object LogFormatter
+object IConfigService
+object SinkContext
+Processor --> Import
+Processor --> Sink
+Processor --> SeverityFilter
+Processor --> LogFormatter
+Import --> FileSource
+Import --> IConfigService
+FileSource --> IConfigService
+SeverityFilter --> IConfigService
+LogFormatter --> IConfigService
+Sink --> SinkContext
+@enduml
