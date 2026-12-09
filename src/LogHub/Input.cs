@@ -3,8 +3,15 @@ using System.Globalization;
 
 namespace LogHub;
 
-public static class LogInput
+public sealed class LogInput(IConfigService config)
 {
+    public IEnumerable<Record?> Read(TextReader input) => config.GetValue("input") switch
+    {
+        "csv" => Csv(input, config.GetValue("delimiter")!),
+        "legacy" => Legacy(input),
+        var value => throw new InvalidDataException($"Неизвестный формат входа: {value}")
+    };
+
     private static Record? Parse(string[] fields)
     {
         if (fields.Length != 3 || !DateTime.TryParse(fields[0], CultureInfo.InvariantCulture,

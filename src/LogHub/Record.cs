@@ -2,8 +2,10 @@ namespace LogHub;
 
 public sealed record Record(DateTime Date, string Severity, string Message);
 
-public static class SeverityFilter
+public sealed class SeverityFilter(IConfigService config)
 {
+    public bool Includes(Record record) => Accepts(record.Severity, config.GetValue("minSeverity")!);
+
     public static bool Accepts(string level, string minimum) => Rank(level) >= Rank(minimum);
 
     private static int Rank(string value) => value switch

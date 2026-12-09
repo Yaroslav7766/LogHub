@@ -60,7 +60,7 @@ public class ProcessingTests
     [TestMethod]
     public void UnknownSinkIsRejectedBeforeProcessing()
     {
-        Assert.ThrowsExactly<NotSupportedException>(() => new SinkRegistry().Open("absent", new SinkContext(TextWriter.Null, "local")));
+        Assert.ThrowsExactly<NotSupportedException>(() => SinkRegistry.Find("absent"));
     }
 
     [TestMethod]
