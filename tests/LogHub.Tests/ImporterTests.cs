@@ -43,6 +43,28 @@ public sealed class ImporterTests
         Assert.AreEqual("dispose", importer.Steps.Last());
     }
 
+    [TestMethod]
+    public void ProcessorUsesSelectedImporter()
+    {
+        var config = new ConfigService();
+        config.SetValue("minSeverity", "Info");
+        config.SetValue("format", "plain");
+        var sink = new CountingSink();
+        var filter = new SeverityFilter(config);
+        var formatter = new LogFormatter(config);
+        var json = new JsonLogImporter(new MemorySource("[]"));
+        var memory = new InMemoryLogImporter([new Record(DateTime.UnixEpoch, "Info", "ok")]);
+        Assert.AreEqual(0, new Processor(json, filter, formatter, sink).Run().Written);
+        Assert.AreEqual(1, new Processor(memory, filter, formatter, sink).Run().Written);
+        Assert.AreEqual(1, sink.Count);
+    }
+
+    private sealed class CountingSink : ILogSink
+    {
+        public int Count { get; private set; }
+        public void Write(Record record, string text) => Count++;
+    }
+
     private sealed class MemorySource(string text) : FileSource(new ConfigService())
     {
         public override TextReader Open() => new StringReader(text);
