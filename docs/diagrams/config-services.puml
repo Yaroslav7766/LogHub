@@ -1,0 +1,21 @@
+@startuml
+skinparam classAttributeIconSize 0
+interface IConfigService {
+  +GetValue(key: string): string?
+  +SetValue(key: string, value: string)
+}
+class ConfigService {
+  -values: ConcurrentDictionary
+}
+class ClassicConfigService {
+  -ClassicConfigService()
+  {static} +Instance(): ClassicConfigService
+}
+class LazyConfigService {
+  -LazyConfigService()
+  {static} +Instance(): LazyConfigService
+}
+IConfigService <|.. ConfigService
+ConfigService <|-- ClassicConfigService
+ConfigService <|-- LazyConfigService
+@enduml
